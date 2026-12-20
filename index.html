@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alex & Alena — Parallel Hearts & Asymptotes</title>
+  <style>
+    :root {
+      --bg: #09040e;
+      --panel: #170b21;
+      --cyan: #38bdf8;
+      --pink: #ff4d88;
+      --gold: #fbbf24;
+      --mint: #34d399;
+      --text: #fdf4f8;
+      --muted: #c7b0c8;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      margin: 0;
+      padding: 22px 14px 48px;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 77, 136, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.2), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 3.8vw, 2.35rem);
+      background: linear-gradient(90deg, var(--cyan), #fff, var(--pink));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.96rem; }
+    .badge {
+      padding: 6px 14px; border-radius: 999px;
+      border: 1px solid rgba(255, 77, 136, 0.45);
+      background: rgba(255, 77, 136, 0.14);
+      color: #ff9ebb; font-weight: 700; font-size: 0.82rem;
+    }
+
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(255, 77, 136, 0.3);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .board-wrap {
+      background: #07030c; border-radius: 16px; padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    svg { width: 100%; height: auto; display: block; border-radius: 12px; }
+
+    .legend {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+      margin-top: 12px; font-weight: 700; font-size: 0.92rem;
+    }
+    .alex-c { color: var(--cyan); }
+    .alena-c { color: var(--pink); }
+
+    .step-counter {
+      color: var(--gold); font-weight: 800; font-size: 0.82rem;
+      letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px;
+    }
+    .step-title { font-size: 1.3rem; font-weight: 800; margin: 0 0 10px; }
+    .story-copy {
+      background: rgba(255, 77, 136, 0.11);
+      border-left: 4px solid var(--pink);
+      padding: 12px 14px; border-radius: 12px;
+      line-height: 1.55; margin-bottom: 12px;
+    }
+    .math-note {
+      background: rgba(56, 189, 248, 0.11);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 11px 14px; border-radius: 12px;
+      font-size: 0.92rem; margin-bottom: 16px;
+    }
+
+    .arrow-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
+    }
+    .arrow-btn {
+      padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text); font-weight: 800; font-size: 0.95rem;
+      cursor: pointer; transition: 0.15s;
+    }
+    .arrow-btn.primary {
+      background: linear-gradient(90deg, var(--pink), var(--cyan));
+      color: #09040e; border: none;
+    }
+    .arrow-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .dots { display: flex; justify-content: center; gap: 7px; margin-bottom: 14px; }
+    .dot {
+      width: 10px; height: 10px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .dot.active { width: 26px; background: var(--mint); }
+
+    .vote-box { border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 12px; }
+    .vote-title { color: var(--gold); font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; }
+    .vote-grid { display: grid; gap: 6px; }
+    .vote-btn {
+      display: flex; justify-content: space-between;
+      padding: 9px 12px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04); color: var(--text); cursor: pointer;
+    }
+    .qr-note { margin-top: 8px; font-size: 0.8rem; color: var(--muted); }
+
+    /* Smooth SVG thread reveal */
+    .draw-thread {
+      stroke-dasharray: 30;
+      stroke-dashoffset: 30;
+      animation: drawIn 0.85s ease forwards;
+    }
+    @keyframes drawIn {
+      to { stroke-dashoffset: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Alex &amp; Alena: Parallel Hearts</h1>
+        <p class="sub">Click the arrows (or Left/Right keys) to watch the story unfold step by step.</p>
+      </div>
+      <span class="badge">Auto Story Mode</span>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="board-wrap">
+          <svg id="sceneSvg" viewBox="-5.5 -5.5 11 11" aria-label="Coordinate story board">
+            <g id="gridGroup" stroke="rgba(255,255,255,0.12)" stroke-width="0.04"></g>
+            <line id="xAxis" x1="-5.5" y1="0" x2="5.5" y2="0" stroke="rgba(255,255,255,0.65)" stroke-width="0.08"/>
+            <line id="yAxis" x1="0" y1="-5.5" x2="0" y2="5.5" stroke="rgba(255,255,255,0.65)" stroke-width="0.08"/>
+            <g id="plotGroup" transform="scale(1,-1)"></g>
+          </svg>
+        </div>
+        <div class="legend">
+          <span class="alex-c" id="alexEq">Alex: Waiting...</span>
+          <span class="alena-c" id="alenaEq">Alena: Waiting...</span>
+        </div>
+      </section>
+
+      <aside class="card">
+        <div class="step-counter" id="stepCounter">Step 1 of 6</div>
+        <h2 class="step-title" id="stepTitle"></h2>
+        <div class="story-copy" id="storyCopy"></div>
+        <div class="math-note" id="mathNote"></div>
+
+        <div class="dots" id="dots"></div>
+
+        <div class="arrow-bar">
+          <button class="arrow-btn" id="prevBtn" type="button" onclick="prevStep()">← Previous</button>
+          <button class="arrow-btn primary" id="nextBtn" type="button" onclick="nextStep()">Next →</button>
+        </div>
+
+        <div class="vote-box">
+          <div class="vote-title">Ending Vote (Pair with Your QR Code)</div>
+          <div class="vote-grid">
+            <button class="vote-btn" type="button" onclick="vote('p')"><span>Parallel (Forever apart)</span><span id="vp">0</span></button>
+            <button class="vote-btn" type="button" onclick="vote('a')"><span>Asymptote (Almost touching)</span><span id="va">0</span></button>
+            <button class="vote-btn" type="button" onclick="vote('i')"><span>Intersecting (Meet at (2, 3))</span><span id="vi">0</span></button>
+          </div>
+          <div class="qr-note">Tape your printed QR feedback form beside this screen so visitors can submit their final score.</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const NS = 'http://www.w3.org/2000/svg';
+    const gridGroup = document.getElementById('gridGroup');
+    const plotGroup = document.getElementById('plotGroup');
+    const dotsEl = document.getElementById('dots');
+
+    for (let i = -5; i <= 5; i++) {
+      const h = document.createElementNS(NS, 'line');
+      h.setAttribute('x1', -5.5); h.setAttribute('y1', i); h.setAttribute('x2', 5.5); h.setAttribute('y2', i);
+      gridGroup.appendChild(h);
+      const v = document.createElementNS(NS, 'line');
+      v.setAttribute('x1', i); v.setAttribute('y1', -5.5); v.setAttribute('x2', i); v.setAttribute('y2', 5.5);
+      gridGroup.appendChild(v);
+    }
+
+    const steps = [
+      {
+        title: 'Scene 1 — Alex Appears',
+        story: 'On our coordinate plane, Alex (cyan) starts on a steady path. Every step right moves two steps up.',
+        math: 'Equation: y = 2x + 3  (slope m = 2, y-intercept = 3)',
+        alexEq: 'Alex: y = 2x + 3',
+        alenaEq: 'Alena: Not plotted yet',
+        lines: [{ x1: -4, y1: -5, x2: 1, y2: 5, color: '#38bdf8' }]
+      },
+      {
+        title: 'Scene 1 — Parallel Hearts',
+        story: 'Alena (pink) joins with the exact same slope, just shifted down. Because their steepness matches, they stay parallel and never cross.',
+        math: 'Alex: y = 2x + 3  |  Alena: y = 2x - 4  (same slope m = 2)',
+        alexEq: 'Alex: y = 2x + 3',
+        alenaEq: 'Alena: y = 2x - 4',
+        lines: [
+          { x1: -4, y1: -5, x2: 1, y2: 5, color: '#38bdf8' },
+          { x1: -1, y1: -6, x2: 5, y2: 6, color: '#ff4d88' }
+        ]
+      },
+      {
+        title: 'Scene 2 — The Asymptote Curve',
+        story: 'In Scene 2, Alena becomes a curve. As x grows, she gets closer and closer to Alex\'s glowing axes—without ever touching zero.',
+        math: 'Curve: y = 1/x  (undefined at x = 0; never equals 0)',
+        alexEq: 'Alex: Axes x = 0 & y = 0',
+        alenaEq: 'Alena: y = 1/x',
+        glowAxes: true,
+        asym: true
+      },
+      {
+        title: 'Scene 3 — A New Path for Alex',
+        story: 'Plot twist! Alex shifts to a gentler line with slope 1. Now their slopes are no longer forced to stay apart.',
+        math: 'Alex: y = x + 1  (slope m = 1)',
+        alexEq: 'Alex: y = x + 1',
+        alenaEq: 'Alena: Preparing to cross...',
+        lines: [{ x1: -5, y1: -4, x2: 4, y2: 5, color: '#38bdf8' }]
+      },
+      {
+        title: 'Scene 3 — Alena Crosses In',
+        story: 'Alena takes a downward slope (-1). Two lines with different slopes must intersect at one exact coordinate.',
+        math: 'Alena: y = -x + 5  (slope m = -1)',
+        alexEq: 'Alex: y = x + 1',
+        alenaEq: 'Alena: y = -x + 5',
+        lines: [
+          { x1: -5, y1: -4, x2: 4, y2: 5, color: '#38bdf8' },
+          { x1: -1, y1: 6, x2: 5, y2: 0, color: '#ff4d88' }
+        ]
+      },
+      {
+        title: 'Ending — They Meet at (2, 3)',
+        story: 'Both lines lock onto the exact same heart at (2, 3). Check: 2 + 1 = 3 and -(2) + 5 = 3. Tap your vote below and scan the QR code!',
+        math: 'Intersection: (2, 3)  —  Parallel, Asymptote, or Intersecting?',
+        alexEq: 'Alex: y = x + 1',
+        alenaEq: 'Alena: y = -x + 5',
+        lines: [
+          { x1: -5, y1: -4, x2: 4, y2: 5, color: '#38bdf8' },
+          { x1: -1, y1: 6, x2: 5, y2: 0, color: '#ff4d88' }
+        ],
+        heart: [2, 3]
+      }
+    ];
+
+    let idx = 0;
+    const votes = { p: 0, a: 0, i: 0 };
+
+    function renderDots() {
+      dotsEl.innerHTML = '';
+      steps.forEach((_, i) => {
+        const d = document.createElement('span');
+        d.className = 'dot' + (i === idx ? ' active' : '');
+        dotsEl.appendChild(d);
+      });
+    }
+
+    function buildAsymPath() {
+      let d = '';
+      for (let x = 0.22; x <= 5; x += 0.1) d += (x === 0.22 ? 'M' : 'L') + `${x.toFixed(2)},${(1 / x).toFixed(2)} `;
+      for (let x = -5; x <= -0.22; x += 0.1) d += (x === -5 ? 'M' : 'L') + `${x.toFixed(2)},${(1 / x).toFixed(2)} `;
+      return d;
+    }
+
+    function renderStep() {
+      const s = steps[idx];
+      document.getElementById('stepCounter').textContent = `Step ${idx + 1} of ${steps.length}`;
+      document.getElementById('stepTitle').textContent = s.title;
+      document.getElementById('storyCopy').textContent = s.story;
+      document.getElementById('mathNote').textContent = s.math;
+      document.getElementById('alexEq').textContent = s.alexEq;
+      document.getElementById('alenaEq').textContent = s.alenaEq;
+
+      document.getElementById('prevBtn').disabled = idx === 0;
+      document.getElementById('nextBtn').textContent = idx === steps.length - 1 ? 'Finished ✓' : 'Next →';
+      document.getElementById('nextBtn').disabled = idx === steps.length - 1;
+
+      const axisStroke = s.glowAxes ? '#38bdf8' : 'rgba(255,255,255,0.65)';
+      document.getElementById('xAxis').setAttribute('stroke', axisStroke);
+      document.getElementById('yAxis').setAttribute('stroke', axisStroke);
+
+      plotGroup.innerHTML = '';
+
+      if (s.asym) {
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', buildAsymPath());
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', '#ff4d88');
+        path.setAttribute('stroke-width', '0.16');
+        path.setAttribute('class', 'draw-thread');
+        plotGroup.appendChild(path);
+      }
+
+      (s.lines || []).forEach(l => {
+        const line = document.createElementNS(NS, 'line');
+        line.setAttribute('x1', l.x1); line.setAttribute('y1', l.y1);
+        line.setAttribute('x2', l.x2); line.setAttribute('y2', l.y2);
+        line.setAttribute('stroke', l.color);
+        line.setAttribute('stroke-width', '0.16');
+        line.setAttribute('stroke-linecap', 'round');
+        line.setAttribute('class', 'draw-thread');
+        plotGroup.appendChild(line);
+      });
+
+      if (s.heart) {
+        const [hx, hy] = s.heart;
+        const ring = document.createElementNS(NS, 'circle');
+        ring.setAttribute('cx', hx); ring.setAttribute('cy', hy); ring.setAttribute('r', '0.45');
+        ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', '#fbbf24'); ring.setAttribute('stroke-width', '0.09');
+        plotGroup.appendChild(ring);
+
+        const dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('cx', hx); dot.setAttribute('cy', hy); dot.setAttribute('r', '0.24');
+        dot.setAttribute('fill', '#ff4d88'); dot.setAttribute('stroke', '#fff'); dot.setAttribute('stroke-width', '0.07');
+        plotGroup.appendChild(dot);
+      }
+
+      renderDots();
+    }
+
+    function nextStep() { if (idx < steps.length - 1) { idx++; renderStep(); } }
+    function prevStep() { if (idx > 0) { idx--; renderStep(); } }
+
+    function vote(k) {
+      votes[k]++;
+      document.getElementById(k === 'p' ? 'vp' : k === 'a' ? 'va' : 'vi').textContent = votes[k];
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') nextStep();
+      if (e.key === 'ArrowLeft') prevStep();
+    });
+
+    renderStep();
+  </script>
+</body>
+</html>
